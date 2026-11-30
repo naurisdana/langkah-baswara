@@ -5138,22 +5138,93 @@ body.ex-noscroll {
   gap: 0.45rem;
   width: 100%;
   margin: 0;
-  padding: 0.38rem 0.45rem;
-  border: 0;
+  padding: 0.38rem 0.5rem;
+  border: 1.5px solid transparent;
   border-radius: 12px;
   background: #f4f8f1;
-  color: inherit;
+  color: #1a2216;
   text-align: left;
   cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .ex-route-hit:hover {
   background: #e7f6dc;
 }
 
+/* Status: Sudah Dikunjungi (Warna Hijau Lembut & Segar) */
+.ex-route-hit.is-visited {
+  background: #dcf5c0;
+  border-color: #92d874;
+  color: #1a4212;
+}
+
+.ex-route-hit.is-visited:hover {
+  background: #ceefac;
+}
+
+.ex-route-hit.is-visited .ex-route-num {
+  background: #2f7a32;
+  color: #fff;
+}
+
+/* Status: Wishlist (Warna Kuning / Amber Pastel Sesuai Tema Wishlist) */
+.ex-route-hit.is-wishlist {
+  background: #fef5d6;
+  border-color: #f6c026;
+  color: #4b3700;
+}
+
+.ex-route-hit.is-wishlist:hover {
+  background: #fdeeb5;
+}
+
+.ex-route-hit.is-wishlist .ex-route-num {
+  background: #f5b301;
+  color: #fff;
+}
+
+/* Status: Keduanya (Sudah Dikunjungi + Wishlist) */
+.ex-route-hit.is-visited.is-wishlist {
+  background: #dcf5c0;
+  border-color: #f6c026;
+}
+
+/* Status: Sedang dipilih / aktif di daftar rute */
 .ex-route-list li.is-active .ex-route-hit {
-  background: #e7f6dc;
-  outline: 1px solid rgba(69, 129, 50, 0.35);
+  outline: 2px solid var(--dark-green);
+  outline-offset: -1px;
+}
+
+.ex-route-list li.is-active .ex-route-hit.is-wishlist:not(.is-visited) {
+  outline: 2px solid #e09f00;
+  outline-offset: -1px;
+}
+
+.ex-route-name {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.ex-route-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ex-route-badge {
+  font-size: 0.72rem;
+  flex-shrink: 0;
+}
+
+.ex-route-badge.is-v {
+  color: #2f7a32;
+}
+
+.ex-route-badge.is-w {
+  color: #f5b301;
 }
 
 .ex-side .ex-desc {

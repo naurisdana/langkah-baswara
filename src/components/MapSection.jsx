@@ -425,15 +425,34 @@ export default function MapSection({
                     </button>
                   ) : null}
                   <ol className="ex-route-list">
-                    {routeStops.map((p, i) => (
-                      <li key={p.id != null ? p.id : `${p.nama}-${p.lat}`} className={samePlace(selected, p) ? 'is-active' : ''}>
-                        <button type="button" className="ex-route-hit" onClick={() => onSelectPlace && onSelectPlace(p)}>
-                          <span className="ex-route-num">{i + 1}</span>
-                          <span className="ex-route-name">{sentenceCase(p.nama)}</span>
-                          <span className="ex-route-km">{Number(p.km || 0).toFixed(1)} km</span>
-                        </button>
-                      </li>
-                    ))}
+                    {routeStops.map((p, i) => {
+                      const pKey = String(p.id ?? p.key ?? p.nama);
+                      const isV = Boolean((p.id != null && visitedSet.has(String(p.id))) || visitedSet.has(pKey));
+                      const isW = Boolean((p.id != null && wished.has(String(p.id))) || wished.has(pKey));
+                      const active = samePlace(selected, p);
+                      return (
+                        <li key={p.id != null ? p.id : `${p.nama}-${p.lat}`} className={active ? 'is-active' : ''}>
+                          <button
+                            type="button"
+                            className={`ex-route-hit${isV ? ' is-visited' : ''}${isW ? ' is-wishlist' : ''}`}
+                            onClick={() => onSelectPlace && onSelectPlace(p)}
+                            title={isV ? `${sentenceCase(p.nama)} (${t('card.visit')})` : isW ? `${sentenceCase(p.nama)} (${t('card.wish')})` : sentenceCase(p.nama)}
+                          >
+                            <span className="ex-route-num">{i + 1}</span>
+                            <span className="ex-route-name">
+                              <span>{sentenceCase(p.nama)}</span>
+                              {isV ? (
+                                <i className="bi bi-check-circle-fill ex-route-badge is-v" aria-hidden="true"></i>
+                              ) : null}
+                              {isW ? (
+                                <i className="bi bi-bookmark-fill ex-route-badge is-w" aria-hidden="true"></i>
+                              ) : null}
+                            </span>
+                            <span className="ex-route-km">{Number(p.km || 0).toFixed(1)} km</span>
+                          </button>
+                        </li>
+                      );
+                    })}
                   </ol>
                 </div>
               ) : null}
