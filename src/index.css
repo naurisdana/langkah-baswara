@@ -3087,10 +3087,11 @@ body:has(#sec-profil:not(.d-none)) {
 .ex-panel {
   position: absolute;
   z-index: 1000;
-  top: 24px;
-  left: 24px;
-  bottom: 96px; /* menyisakan baris kontrol peta di bawah panel */
-  width: var(--ex-panel-w);
+  top: 16px;
+  left: 14px;
+  bottom: 64px; /* menyisakan baris kontrol peta di bawah panel */
+  width: calc(var(--ex-panel-w) + 20px);
+  padding: 8px 10px 36px 10px;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -4627,8 +4628,11 @@ body.ex-noscroll {
 @media (min-width: 992px) {
   .ex-panel {
     top: 16px;
-    bottom: 76px; /* tepat di atas kontrol peta, kedua kartu muat tanpa scroll */
+    left: 14px;
+    bottom: 64px;
+    width: calc(var(--ex-panel-w) + 20px);
     gap: 0.5rem;
+    padding: 8px 10px 36px 10px;
   }
 
   .ex-zoom {
@@ -4763,6 +4767,11 @@ body.ex-noscroll {
   bottom: auto;
   width: auto;
   overflow: visible;
+  padding: 0;
+}
+
+.ex-panel .ex-card:last-child {
+  margin-bottom: 6px;
 }
 
 .ex-panel .ex-card {
@@ -4956,8 +4965,11 @@ body.ex-noscroll {
 @media (min-width: 992px) {
   .ex-panel {
     top: 16px;
-    bottom: 96px;
+    left: 14px;
+    bottom: 64px;
+    width: calc(var(--ex-panel-w) + 20px);
     gap: 0.55rem;
+    padding: 8px 10px 36px 10px;
   }
 }
 
