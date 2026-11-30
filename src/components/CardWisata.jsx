@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { photoSrc } from '../lib/api.js';
-import { categoryGroup } from '../data/destinations.js';
+import { categoryGroup, photoForPlace } from '../data/destinations.js';
 import { useI18n } from '../lib/i18n.jsx';
 import { sentenceCase } from '../lib/text.js';
 
@@ -39,10 +39,18 @@ function ratingText(value, lang) {
 /* Kartu destinasi populer: nama dan lokasi di atas, foto di bawah. */
 export default function CardWisata({ dest, inWishlist, visited, onToggleWishlist, onToggleVisited, onOpenMap, onOpenDetail }) {
   const { lang, t } = useI18n();
-  const files = (Array.isArray(dest.img) ? dest.img : [dest.img]).filter(Boolean);
+  const local = photoForPlace(dest) || [];
+  const existingFiles = (Array.isArray(dest?.img) ? dest.img : [dest?.img]).filter(Boolean);
+  const files = existingFiles.length
+    ? existingFiles
+    : (dest?.foto ? [dest.foto, ...local] : local);
   const [idx, setIdx] = useState(0);
   const [focus, setFocus] = useState('center 45%');
   const imgRef = useRef(null);
+
+  useEffect(() => {
+    setIdx(0);
+  }, [dest?.key, dest?.id, dest?.title]);
   const allFailed = idx >= files.length;
   const cat = dest.kategori ? t(`ex.cat.${categoryGroup(dest.kategori)}`) : '';
   const title = sentenceCase(dest.title);

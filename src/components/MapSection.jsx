@@ -48,11 +48,16 @@ function PlacePhoto({
 }) {
   const { t } = useI18n();
   const remote = typeof place.foto === 'string' ? place.foto.trim() : '';
-  const files = remote ? [remote, ...(photoForPlace(place) || [])] : (photoForPlace(place) || []);
+  const local = photoForPlace(place) || [];
+  const files = remote ? [remote, ...local] : local;
   const [idx, setIdx] = useState(0);
   const cat = categoryGroup(place.kategori);
   const icon = PIN_ICON[cat] || PIN_ICON.umum;
   const failed = !files.length || idx >= files.length;
+
+  useEffect(() => {
+    setIdx(0);
+  }, [place?.id, place?.nama]);
 
   return (
     <div className="ex-photo">
@@ -359,13 +364,16 @@ export default function MapSection({
       return;
     }
     if (onToggleSaved) {
+      const local = photoForPlace(selected) || [];
+      const remote = typeof selected.foto === 'string' ? selected.foto.trim() : '';
+      const img = remote ? [remote, ...local] : (selected.img?.length ? selected.img : local);
       onToggleSaved(kind, {
         ...selected,
         id: selected.id,
         key: String(selected.id ?? selected.nama),
         title: selected.nama || selected.title,
         blurb: selected.deskripsi || selected.blurb,
-        img: selected.foto ? [selected.foto] : (selected.img || []),
+        img,
       });
     }
   };

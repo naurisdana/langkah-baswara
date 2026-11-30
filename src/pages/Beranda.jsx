@@ -223,7 +223,7 @@ function toCard(row, t) {
   const nama = String(row.nama || '').trim() || t('card.name');
   const rating = row.rating == null || row.rating === '' ? null : Number(row.rating);
   const remote = typeof row.foto === 'string' ? row.foto.trim() : '';
-  const local = photoForPlace({ nama }) || [];
+  const local = photoForPlace({ ...row, nama }) || [];
   const parsed = fromBlurb(row.deskripsi);
   const lokasi = row.lokasi || [row.desa_kelurahan, row.kabupaten].filter(Boolean).join(', ') || parsed.lokasi;
   return {
@@ -246,7 +246,10 @@ async function withDetails(cards) {
     const detail = r.ok ? (r.data?.data && !Array.isArray(r.data.data) ? r.data.data : r.data) : null;
     if (!detail || typeof detail !== 'object' || detail.nama == null && detail.lokasi == null) return card;
     const remote = typeof detail.foto === 'string' ? detail.foto.trim() : '';
-    const img = Array.isArray(card.img) ? card.img : [];
+    const local = photoForPlace({ ...card, ...detail }) || [];
+    const currentImg = Array.isArray(card.img) ? card.img : [];
+    const baseImg = currentImg.length ? currentImg : local;
+    const img = remote && !baseImg.includes(remote) ? [remote, ...baseImg] : baseImg;
     const lokasi = detail.lokasi || [detail.desa_kelurahan, detail.kabupaten].filter(Boolean).join(', ');
     const rating = detail.rating == null || detail.rating === '' ? null : Number(detail.rating);
     return {
@@ -255,7 +258,7 @@ async function withDetails(cards) {
       kategori: detail.kategori || card.kategori,
       lokasi: lokasi || card.lokasi,
       rating: Number.isFinite(rating) ? String(rating) : card.rating,
-      img: img.length ? img : (remote ? [remote] : []),
+      img,
       blurb: detail.deskripsi || card.blurb,
     };
   }));

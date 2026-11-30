@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react';
 import { photoSrc } from '../lib/api.js';
+import { photoForPlace } from '../data/destinations.js';
 import { useI18n } from '../lib/i18n.jsx';
 import { sentenceCase } from '../lib/text.js';
 
 /** Popup detail destinasi populer di Beranda. */
 export default function DestPopup({ dest, onClose, onOpenMap }) {
   const { t } = useI18n();
-  const files = (Array.isArray(dest?.img) ? dest.img : []).filter(Boolean);
+  const local = photoForPlace(dest) || [];
+  const existingFiles = (Array.isArray(dest?.img) ? dest.img : []).filter(Boolean);
+  const files = existingFiles.length
+    ? existingFiles
+    : (dest?.foto ? [dest.foto, ...local] : local);
   const [idx, setIdx] = useState(0);
 
   useEffect(() => { setIdx(0); }, [dest]);

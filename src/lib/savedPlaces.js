@@ -1,4 +1,5 @@
 import { detailJelajahi } from './api.js';
+import { photoForPlace } from '../data/destinations.js';
 
 const empty = () => ({ wishlist: [], visited: [] });
 
@@ -60,14 +61,16 @@ function cardFromRow(row) {
   const id = Number(row.wisata_id ?? nested?.wisata_id ?? row.id ?? nested?.id);
   if (!Number.isInteger(id)) return null;
   const foto = firstText(row.foto, nested?.foto);
+  const title = firstText(row.nama, nested?.nama, row.name, nested?.name, row.title);
+  const local = photoForPlace({ nama: title, id }) || [];
   const img = foto
-    ? [foto]
-    : (Array.isArray(row.img) ? row.img.filter(Boolean) : []);
+    ? [foto, ...local]
+    : (Array.isArray(row.img) && row.img.length ? row.img.filter(Boolean) : local);
   const ratingRaw = row.rating ?? nested?.rating;
   return {
     key: String(id),
     id,
-    title: firstText(row.nama, nested?.nama, row.name, nested?.name, row.title),
+    title,
     rating: ratingRaw == null || ratingRaw === '' ? '–' : String(ratingRaw),
     img,
     blurb: firstText(row.deskripsi, nested?.deskripsi, row.blurb),
@@ -102,11 +105,12 @@ async function enrichCard(card) {
   if (!detail || typeof detail !== 'object') return card;
   const foto = typeof detail.foto === 'string' ? detail.foto.trim() : '';
   const rating = detail.rating == null || detail.rating === '' ? null : Number(detail.rating);
+  const local = photoForPlace({ ...card, ...detail }) || [];
   return {
     ...card,
     title: detail.nama || card.title,
     rating: Number.isFinite(rating) ? String(rating) : card.rating,
-    img: card.img.length ? card.img : (foto ? [foto] : []),
+    img: card.img.length ? card.img : (foto ? [foto, ...local] : local),
     blurb: detail.deskripsi || card.blurb,
   };
 }
