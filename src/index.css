@@ -31,6 +31,12 @@
   box-sizing: border-box;
 }
 
+/* Sembunyikan ikon mata & hapus bawaan browser Microsoft Edge / IE */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
 html {
   background-color: var(--page);
   overscroll-behavior: none;
@@ -6523,6 +6529,11 @@ body.au-open {
 .au-field input::placeholder {
   color: #9ca3af;
   font-size: 0.82rem;
+}
+
+.au-field input::-ms-reveal,
+.au-field input::-ms-clear {
+  display: none;
 }
 
 .au-eye {
