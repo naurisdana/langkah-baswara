@@ -84,7 +84,7 @@ function toStops(payload, origin) {
     .filter(Boolean);
 }
 
-export default function Jelajahi({ query, focus, onReady }) {
+export default function Jelajahi({ query, focus, onReady, user, saved, onToggleSaved, onNeedLogin }) {
   const { t } = useI18n();
   const [search, setSearch] = useState(query || '');
   const [cats, setCats] = useState([]);
@@ -332,6 +332,10 @@ export default function Jelajahi({ query, focus, onReady }) {
         onClearRoute={() => { setRouteOn(false); setRouteStops([]); }}
         selected={selected}
         onSelectPlace={openPlace}
+        user={user}
+        saved={saved}
+        onToggleSaved={onToggleSaved}
+        onNeedLogin={onNeedLogin}
       >
         <aside className={`ex-panel${toolsOpen ? '' : ' is-min'}`}>
           <div className="ex-panel-tools">

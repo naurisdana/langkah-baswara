@@ -27,14 +27,14 @@ export function saveSaved(email, data) {
 
 export function placeSnapshot(dest) {
   const id = Number(dest.id ?? dest.key);
-  const img = (Array.isArray(dest.img) ? dest.img : [dest.img]).filter(Boolean);
+  const img = (Array.isArray(dest.img) ? dest.img : [dest.img || dest.foto]).filter(Boolean);
   return {
     key: Number.isInteger(id) ? String(id) : String(dest.key),
     id: Number.isInteger(id) ? id : dest.id,
-    title: dest.title,
-    rating: dest.rating,
+    title: dest.title || dest.nama || '',
+    rating: dest.rating != null ? String(dest.rating) : '–',
     img,
-    blurb: dest.blurb || '',
+    blurb: dest.blurb || dest.deskripsi || '',
   };
 }
 

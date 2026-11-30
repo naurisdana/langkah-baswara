@@ -203,6 +203,8 @@ export default function App() {
         focus={focus}
         onReady={markPageReady}
         user={user}
+        saved={saved}
+        onToggleSaved={toggleSaved}
         onNeedLogin={() => setAuthOpen(true)}
         onOpenMap={(dest) => { setQuery(''); setFocus({ ...dest }); }}
       />

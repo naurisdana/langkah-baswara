@@ -7047,6 +7047,50 @@ body:has(#sec-profil:not(.d-none)) footer.site {
   object-position: center 40%;
 }
 
+.ex-photo .landing-card-visit {
+  top: 10px;
+  left: 10px;
+  font-size: 0.76rem;
+  padding: 0.32rem 0.68rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.ex-photo .landing-card-save {
+  top: 10px;
+  right: 10px;
+  width: 38px;
+  height: 38px;
+  font-size: 1.05rem;
+}
+
+.ex-photo .ex-rating {
+  top: auto;
+  bottom: 10px;
+  left: 10px;
+  z-index: 2;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+@media (max-width: 575px) {
+  .ex-photo .landing-card-visit {
+    top: 8px;
+    left: 8px;
+    font-size: 0.72rem;
+    padding: 0.28rem 0.58rem;
+  }
+  .ex-photo .landing-card-save {
+    top: 8px;
+    right: 8px;
+    width: 34px;
+    height: 34px;
+    font-size: 0.95rem;
+  }
+  .ex-photo .ex-rating {
+    bottom: 8px;
+    left: 8px;
+  }
+}
+
 /* Popup destinasi populer di Beranda */
 .dest-pop {
   position: fixed;

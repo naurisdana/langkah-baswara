@@ -38,7 +38,14 @@ function samePlace(a, b) {
   return a.nama === b.nama && Number(a.lat) === Number(b.lat) && Number(a.lng) === Number(b.lng);
 }
 
-function PlacePhoto({ place, score }) {
+function PlacePhoto({
+  place,
+  score,
+  inWishlist = false,
+  visited = false,
+  onToggleWishlist = null,
+  onToggleVisited = null,
+}) {
   const { t } = useI18n();
   const remote = typeof place.foto === 'string' ? place.foto.trim() : '';
   const files = remote ? [remote, ...(photoForPlace(place) || [])] : (photoForPlace(place) || []);
@@ -56,6 +63,30 @@ function PlacePhoto({ place, score }) {
       ) : (
         <img src={photoSrc(files[idx])} alt={place.nama} referrerPolicy="no-referrer" onError={() => setIdx((i) => i + 1)} />
       )}
+      {onToggleVisited ? (
+        <button
+          type="button"
+          className={`landing-card-visit${visited ? ' is-on' : ''}`}
+          aria-pressed={visited ? 'true' : 'false'}
+          title={visited ? t('card.visitOn') : t('card.visit')}
+          onClick={(e) => { e.stopPropagation(); onToggleVisited(); }}
+        >
+          <i className={`bi ${visited ? 'bi-check-circle-fill' : 'bi-circle'}`} aria-hidden="true"></i>
+          <span>{t('card.visit')}</span>
+        </button>
+      ) : null}
+      {onToggleWishlist ? (
+        <button
+          type="button"
+          className={`landing-card-save${inWishlist ? ' is-on' : ''}`}
+          aria-pressed={inWishlist ? 'true' : 'false'}
+          title={inWishlist ? t('card.wishOn') : t('card.wish')}
+          aria-label={inWishlist ? t('card.wishOn') : t('card.wish')}
+          onClick={(e) => { e.stopPropagation(); onToggleWishlist(); }}
+        >
+          <i className={`bi ${inWishlist ? 'bi-bookmark-fill' : 'bi-bookmark'}`} aria-hidden="true"></i>
+        </button>
+      ) : null}
       {score != null ? (
         <span className="ex-rating"><i className="bi bi-star-fill"></i> {score.toFixed(1)}</span>
       ) : null}
@@ -97,6 +128,10 @@ export default function MapSection({
   onClearRoute,
   selected = null,
   onSelectPlace,
+  user = null,
+  saved = null,
+  onToggleSaved,
+  onNeedLogin,
   children,
 }) {
   const { t } = useI18n();
@@ -310,6 +345,31 @@ export default function MapSection({
   const showSide = routeStops.length > 0 || selected;
   const score = selected && Number.isFinite(Number(selected.rating)) ? Number(selected.rating) : null;
 
+  const wished = useMemo(() => new Set(((saved && saved.wishlist) || []).map((item) => String(item.key))), [saved]);
+  const visitedSet = useMemo(() => new Set(((saved && saved.visited) || []).map((item) => String(item.key))), [saved]);
+
+  const selectedKey = selected ? String(selected.id ?? selected.key ?? '') : '';
+  const inWishlist = Boolean(selectedKey && (wished.has(selectedKey) || (selected.id != null && wished.has(String(selected.id)))));
+  const isVisited = Boolean(selectedKey && (visitedSet.has(selectedKey) || (selected.id != null && visitedSet.has(String(selected.id)))));
+
+  const handleToggle = (kind) => {
+    if (!selected) return;
+    if (!user) {
+      if (onNeedLogin) onNeedLogin();
+      return;
+    }
+    if (onToggleSaved) {
+      onToggleSaved(kind, {
+        ...selected,
+        id: selected.id,
+        key: String(selected.id ?? selected.nama),
+        title: selected.nama || selected.title,
+        blurb: selected.deskripsi || selected.blurb,
+        img: selected.foto ? [selected.foto] : (selected.img || []),
+      });
+    }
+  };
+
   return (
     <div className="explore-wrap">
       <div className={`explore-shell${selected ? ' has-detail' : ''}`} id="exploreShell">
@@ -380,7 +440,15 @@ export default function MapSection({
 
               {selected ? (
                 <article className="ex-detail">
-                  <PlacePhoto key={`${selected.id ?? selected.nama}-${selected.foto || selected.lat}`} place={selected} score={score} />
+                  <PlacePhoto
+                    key={`${selected.id ?? selected.nama}-${selected.foto || selected.lat}`}
+                    place={selected}
+                    score={score}
+                    inWishlist={inWishlist}
+                    visited={isVisited}
+                    onToggleWishlist={onToggleSaved ? () => handleToggle('wishlist') : null}
+                    onToggleVisited={onToggleSaved ? () => handleToggle('visited') : null}
+                  />
                   <div className="ex-detail-head">
                     <div className="ex-detail-titles">
                       <div className="ex-eyebrow">{t('map.detail')}</div>
