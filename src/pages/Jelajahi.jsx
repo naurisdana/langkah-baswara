@@ -169,7 +169,7 @@ export default function Jelajahi({ query, focus, onReady, user, saved, onToggleS
   }, [search, cats, origin, radiusOn, radiusKm]);
 
   useEffect(() => {
-    if (!routeOn || !origin) {
+    if (!user || !routeOn || !origin) {
       setRouteStops([]);
       setRouteLoading(false);
       return undefined;
@@ -299,6 +299,10 @@ export default function Jelajahi({ query, focus, onReady, user, saved, onToggleS
   };
 
   const startRoute = () => {
+    if (!user) {
+      if (onNeedLogin) onNeedLogin();
+      return;
+    }
     if (!origin) {
       setHint('k:hint.need');
       setLocMode('pin');
