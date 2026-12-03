@@ -7257,6 +7257,9 @@ body:has(#sec-profil:not(.d-none)) footer.site {
 
 .dest-pop-body .btn-card-explore {
   margin-top: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
 }
 
 /* Jelajahi di layar kecil: peta sendiri di atas, kartu di bawah tanpa saling menimpa.

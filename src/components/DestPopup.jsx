@@ -54,7 +54,7 @@ export default function DestPopup({ dest, onClose, onOpenMap }) {
           <p className="ex-eyebrow">{t('pop.label')}</p>
           <h3>{title}</h3>
           <p>{blurb}</p>
-          <button type="button" className="btn-card-explore" onClick={() => onOpenMap(dest)}>
+          <button type="button" className="btn-green-pill btn-card-explore" onClick={() => onOpenMap(dest)}>
             <i className="bi bi-geo-alt-fill"></i> {t('card.map')}
           </button>
         </div>
