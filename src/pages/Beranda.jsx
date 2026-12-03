@@ -4,8 +4,8 @@ import About from '../components/About.jsx';
 import CardWisata from '../components/CardWisata.jsx';
 import DestPopup from '../components/DestPopup.jsx';
 import FaqSection from '../components/FaqSection.jsx';
-import { CHIPS, photoForPlace } from '../data/destinations.js';
-import { detailJelajahi, populerBeranda, searchBeranda } from '../lib/api.js';
+import { EXPLORE_CATS, photoForPlace } from '../data/destinations.js';
+import { destinasiJelajahi, detailJelajahi, populerBeranda, searchBeranda } from '../lib/api.js';
 import { useI18n } from '../lib/i18n.jsx';
 
 const STEP_CARDS = [
@@ -288,7 +288,7 @@ function DestGrid({ items, saved, onToggleSaved, onOpenMap, onOpenDetail }) {
 
 export default function Beranda({ user, saved, onToggleSaved, onNeedLogin, onExplore, onOpenMap, onReady }) {
   const { t } = useI18n();
-  const [filter, setFilter] = useState('all');
+  const [cats, setCats] = useState([]);
   const [detail, setDetail] = useState(null);
   const [populer, setPopuler] = useState([]);
   const [popLoading, setPopLoading] = useState(true);
@@ -305,12 +305,21 @@ export default function Beranda({ user, saved, onToggleSaved, onNeedLogin, onExp
     onToggleSaved(kind, place);
   };
 
+  const toggleCat = (id) => {
+    setCats((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
   useEffect(() => {
     let alive = true;
     setPopLoading(true);
     setPopError(null);
     (async () => {
-      const r = await populerBeranda(filter);
+      const kategori = cats
+        .map((id) => EXPLORE_CATS.find((c) => c.id === id)?.label)
+        .filter(Boolean);
+      const r = kategori.length
+        ? await destinasiJelajahi({ kategori })
+        : await populerBeranda('all');
       if (!alive) return;
       if (!r.ok) {
         setPopuler([]);
@@ -318,7 +327,10 @@ export default function Beranda({ user, saved, onToggleSaved, onNeedLogin, onExp
         setPopLoading(false);
         return;
       }
-      const rows = (r.data && r.data.data) || [];
+      const raw = (r.data && r.data.data) || [];
+      const rows = kategori.length
+        ? raw.slice().sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0)).slice(0, 6)
+        : raw;
       const cards = rows.map((row) => toCard(row, t));
       const rich = await withDetails(cards);
       if (!alive) return;
@@ -326,7 +338,7 @@ export default function Beranda({ user, saved, onToggleSaved, onNeedLogin, onExp
       setPopLoading(false);
     })();
     return () => { alive = false; };
-  }, [filter, t]);
+  }, [cats, t]);
 
   useEffect(() => {
     if (popLoading || toldReady.current) return;
@@ -385,9 +397,15 @@ export default function Beranda({ user, saved, onToggleSaved, onNeedLogin, onExp
               <span className="highlight-oval-yellow">{t('pop.find')}</span> {t('pop.rest')}<br /><span className="lb-soft-gap"> </span>{t('pop.rest2')}
             </h2>
             <div className="landing-filter-chips d-flex justify-content-center align-items-center gap-2 flex-wrap">
-              {CHIPS.map(([id]) => (
-                <button key={id} type="button" className={`landing-chip${filter === id ? ' active' : ''}`} onClick={() => setFilter(id)}>
-                  {t(`chip.${id}`)}
+              {EXPLORE_CATS.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className={`landing-chip${cats.includes(c.id) ? ' active' : ''}`}
+                  aria-pressed={cats.includes(c.id)}
+                  onClick={() => toggleCat(c.id)}
+                >
+                  {t(`ex.cat.${c.id}`)}
                 </button>
               ))}
             </div>

@@ -88,8 +88,6 @@ export function photoForPlace(place) {
   return fallbackPhotos(place);
 }
 
-export const CHIPS = [['all', 'All'], ['budaya', 'Budaya'], ['alam', 'Alam'], ['olahraga', 'Olahraga'], ['edukasi', 'Edukasi']];
-
 /** Batas geser peta: barat-daya dan timur-laut Pulau Bali. */
 export const BALI_SW = [-8.95, 114.4];
 export const BALI_NE = [-8.0, 115.7];
