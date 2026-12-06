@@ -51,22 +51,40 @@ function PlacePhoto({
   const local = photoForPlace(place) || [];
   const files = remote ? [remote, ...local] : local;
   const [idx, setIdx] = useState(0);
+  const [loaded, setLoaded] = useState(false);
   const cat = categoryGroup(place.kategori);
   const icon = PIN_ICON[cat] || PIN_ICON.umum;
+  const waiting = Boolean(place.detailLoading && !remote);
   const failed = !files.length || idx >= files.length;
 
   useEffect(() => {
     setIdx(0);
+    setLoaded(false);
   }, [place?.id, place?.nama]);
 
   return (
     <div className="ex-photo">
-      {failed ? (
+      {waiting || failed ? (
         <div className={`ex-photo-ph cat-${cat}`} role="img" aria-label={t('card.photo', { name: place.nama })}>
           <i className={`bi ${icon}`}></i>
         </div>
       ) : (
-        <img src={photoSrc(files[idx])} alt={place.nama} referrerPolicy="no-referrer" onError={() => setIdx((i) => i + 1)} />
+        <>
+          {!loaded ? (
+            <div className={`ex-photo-ph cat-${cat}`} style={{ position: 'absolute', inset: 0 }} aria-hidden="true">
+              <i className={`bi ${icon}`}></i>
+            </div>
+          ) : null}
+          <img
+            key={files[idx]}
+            src={photoSrc(files[idx])}
+            alt={place.nama}
+            referrerPolicy="no-referrer"
+            style={{ opacity: loaded ? 1 : 0 }}
+            onLoad={() => setLoaded(true)}
+            onError={() => { setLoaded(false); setIdx((i) => i + 1); }}
+          />
+        </>
       )}
       {onToggleVisited ? (
         <button

@@ -15,6 +15,18 @@ import { authLogout, authMe, changeSaved, fetchSavedList } from './lib/api.js';
 
 const emptySaved = () => ({ wishlist: [], visited: [] });
 
+function readRecoveryToken() {
+  for (const raw of [window.location.hash.slice(1), window.location.search.slice(1)]) {
+    if (!raw) continue;
+    const params = new URLSearchParams(raw);
+    if (params.get('type') === 'recovery' && params.get('access_token')) {
+      window.history.replaceState(null, '', window.location.pathname);
+      return params.get('access_token');
+    }
+  }
+  return '';
+}
+
 export default function App() {
   const [activePage, setActivePage] = useState('beranda'); // 'beranda' | 'tentang' | 'jelajahi' | 'profil'
   const [user, setUser] = useState(() => {
@@ -27,7 +39,8 @@ export default function App() {
   const savedRef = useRef(saved);
   const savedGen = useRef(0);
   savedRef.current = saved;
-  const [authOpen, setAuthOpen] = useState(false);
+  const [recoveryToken, setRecoveryToken] = useState(() => readRecoveryToken());
+  const [authOpen, setAuthOpen] = useState(() => Boolean(recoveryToken));
   const [query, setQuery] = useState('');   // kata kunci dari pencarian Hero
   const [focus, setFocus] = useState(null); // destinasi dari tombol "Buka di Peta"
   const [visit, setVisit] = useState(0);
@@ -225,13 +238,19 @@ export default function App() {
   return (
     <>
       <Loader key={visit} done={pageReady} />
-      <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} onLoggedIn={(u) => {
-        const next = withProfile(u);
-        saveSession(next);
-        setSessionOk(true);
-        setUser(next);
-        setAuthOpen(false);
-      }} />
+      <AuthModal
+        open={authOpen}
+        recoveryToken={recoveryToken}
+        onClearRecovery={() => setRecoveryToken('')}
+        onClose={() => setAuthOpen(false)}
+        onLoggedIn={(u) => {
+          const next = withProfile(u);
+          saveSession(next);
+          setSessionOk(true);
+          setUser(next);
+          setAuthOpen(false);
+        }}
+      />
 
       <Navbar activePage={activePage} onSelect={goTo} user={user} onAuthClick={handleAuthClick} />
 

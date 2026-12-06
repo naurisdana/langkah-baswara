@@ -11,11 +11,12 @@ const GOOGLE_ICON = (
   </svg>
 );
 
-export default function AuthModal({ open, onClose, onLoggedIn }) {
+export default function AuthModal({ open, onClose, onLoggedIn, recoveryToken = '', onClearRecovery }) {
   const { t } = useI18n();
-  const [errorMessage, setErrorMessage] = useState(null); // hanya terisi dari respon API
-  const [view, setView] = useState('login');
+  const [notice, setNotice] = useState(null);
+  const [view, setView] = useState(() => (recoveryToken ? 'reset' : 'login'));
   const [f, setF] = useState({ name: '', email: '', password: '' });
+  const [newPassword, setNewPassword] = useState('');
   const [otp, setOtp] = useState(Array(OTP_LENGTH).fill(''));
   const [showPass, setShowPass] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -23,10 +24,11 @@ export default function AuthModal({ open, onClose, onLoggedIn }) {
 
   useEffect(() => {
     document.body.classList.toggle('au-open', open);
-    if (!open) setErrorMessage(null);
-  }, [open, setErrorMessage]);
+    if (!open) setNotice(null);
+    else if (recoveryToken) setView('reset');
+  }, [open, recoveryToken]);
 
-  const go = (v) => { setErrorMessage(null); setView(v); };
+  const go = (v, nextNotice = null) => { setNotice(nextNotice); setView(v); };
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
 
   // Ambil token & identitas dari balasan backend lalu masuk
@@ -41,10 +43,10 @@ export default function AuthModal({ open, onClose, onLoggedIn }) {
   const submit = (path, body, after) => async (e) => {
     if (e) e.preventDefault();
     setBusy(true);
-    setErrorMessage(null);
+    setNotice(null);
     try {
       const r = await apiRequest(path, { method: 'POST', body });
-      if (!r.ok) setErrorMessage(r.message);
+      if (!r.ok) setNotice(r.message ? { type: 'error', text: r.message } : null);
       else after(r.data);
     } catch (err) {
       console.error(err);
@@ -59,7 +61,7 @@ export default function AuthModal({ open, onClose, onLoggedIn }) {
     if (d && otpRefs.current[i + 1]) otpRefs.current[i + 1].focus();
   };
 
-  const msg = typeof errorMessage === 'string' && errorMessage ? <p className="au-msg" data-type="error" role="alert">{errorMessage}</p> : null;
+  const msg = notice?.text ? <p className="au-msg" data-type={notice.type} role={notice.type === 'error' ? 'alert' : 'status'}>{notice.text}</p> : null;
   const eye = (
     <button type="button" className="au-eye" aria-label={showPass ? t('au.hide') : t('au.show')} onClick={() => setShowPass((s) => !s)}>
       <i className={`bi ${showPass ? 'bi-eye' : 'bi-eye-slash'}`}></i>
@@ -96,6 +98,7 @@ export default function AuthModal({ open, onClose, onLoggedIn }) {
                   <input type={showPass ? 'text' : 'password'} required placeholder="Password" autoComplete="current-password" aria-label="Password" value={f.password} onChange={set('password')} />
                   {eye}
                 </label>
+                <button type="button" className="au-link au-forgot-link" onClick={() => go('forgot')}>{t('au.forgot')}</button>
                 {view === 'login' ? msg : null}
                 <button type="submit" className="au-btn au-btn-primary" disabled={busy}>{t('au.login')}</button>
               </form>
@@ -166,6 +169,44 @@ export default function AuthModal({ open, onClose, onLoggedIn }) {
                 {t('au.verify')}
               </button>
               <p className="au-switch"><button type="button" className="au-link" onClick={() => go('register')}>{t('au.wrong')}</button></p>
+            </section>
+
+            {/* LUPA PASSWORD */}
+            <section className={`au-view${view === 'forgot' ? ' is-current' : ''}`} data-view="forgot">
+              <h1 className="au-title">{t('au.forgotT')}</h1>
+              <p className="au-sub">{t('au.forgotS')}</p>
+              <form className="au-form" onSubmit={submit('/api/auth/forgot-password', { email: f.email }, () => setNotice({ type: 'success', text: t('au.forgotSent') }))}>
+                <label className="au-field">
+                  <i className="bi bi-envelope-fill" aria-hidden="true"></i>
+                  <input type="email" required placeholder="Email" autoComplete="email" aria-label="Email" value={f.email} onChange={set('email')} />
+                </label>
+                {view === 'forgot' ? msg : null}
+                <button type="submit" className="au-btn au-btn-primary au-btn-gap" disabled={busy}>{t('au.forgotSend')}</button>
+              </form>
+              <p className="au-switch"><button type="button" className="au-link" onClick={() => go('login')}>{t('au.backLogin')}</button></p>
+            </section>
+
+            {/* RESET PASSWORD */}
+            <section className={`au-view${view === 'reset' ? ' is-current' : ''}`} data-view="reset">
+              <h1 className="au-title">{t('au.resetT')}</h1>
+              <p className="au-sub">{t('au.resetS')}</p>
+              <form
+                className="au-form"
+                onSubmit={submit('/api/auth/reset-password', { access_token: recoveryToken, new_password: newPassword }, () => {
+                  setNewPassword('');
+                  onClearRecovery?.();
+                  go('login', { type: 'success', text: t('au.resetDone') });
+                })}
+              >
+                <label className="au-field">
+                  <i className="bi bi-lock-fill" aria-hidden="true"></i>
+                  <input type={showPass ? 'text' : 'password'} required minLength={8} placeholder={t('au.resetPass')} autoComplete="new-password" aria-label={t('au.resetPass')} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+                  {eye}
+                </label>
+                {view === 'reset' ? msg : null}
+                <button type="submit" className="au-btn au-btn-primary au-btn-gap" disabled={busy || !recoveryToken}>{t('au.resetSave')}</button>
+              </form>
+              <p className="au-switch"><button type="button" className="au-link" onClick={() => go('login')}>{t('au.backLogin')}</button></p>
             </section>
           </div>
         </div>

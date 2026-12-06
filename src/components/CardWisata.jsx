@@ -45,12 +45,16 @@ export default function CardWisata({ dest, inWishlist, visited, onToggleWishlist
     ? existingFiles
     : (dest?.foto ? [dest.foto, ...local] : local);
   const [idx, setIdx] = useState(0);
+  const [loaded, setLoaded] = useState(false);
   const [focus, setFocus] = useState('center 45%');
   const imgRef = useRef(null);
 
   useEffect(() => {
     setIdx(0);
+    setLoaded(false);
   }, [dest?.key, dest?.id, dest?.title]);
+
+  const waiting = Boolean(dest?.loading);
   const allFailed = idx >= files.length;
   const cat = dest.kategori ? t(`ex.cat.${categoryGroup(dest.kategori)}`) : '';
   const title = sentenceCase(dest.title);
@@ -72,10 +76,14 @@ export default function CardWisata({ dest, inWishlist, visited, onToggleWishlist
 
   useEffect(() => {
     const img = imgRef.current;
-    if (img?.complete) placePhoto(img);
+    if (img?.complete && img.naturalWidth > 0) {
+      setLoaded(true);
+      placePhoto(img);
+    }
   });
 
   const handleError = () => {
+    setLoaded(false);
     if (idx + 1 >= files.length) {
       console.warn(`[CardWisata] Foto "${dest.title}" tidak dapat dimuat. Sudah dicoba: ${files.map(photoSrc).join(', ')}.`);
     }
@@ -105,12 +113,29 @@ export default function CardWisata({ dest, inWishlist, visited, onToggleWishlist
       </div>
       <div className="landing-card-photo">
         <button type="button" className="landing-card-shot" onClick={openDetail} aria-label={title}>
-          {allFailed ? (
+          {waiting || allFailed ? (
             <span className="landing-card-thumb-ph" role="img" aria-label={t('card.photo', { name: title })}>
               <i className="bi bi-image"></i>
             </span>
           ) : (
-            <img ref={imgRef} key={files[idx]} src={photoSrc(files[idx])} alt="" loading="lazy" referrerPolicy="no-referrer" style={{ objectPosition: focus }} onLoad={(event) => placePhoto(event.currentTarget)} onError={handleError} />
+            <>
+              {!loaded ? (
+                <span className="landing-card-thumb-ph" style={{ position: 'absolute', inset: 0 }} aria-hidden="true">
+                  <i className="bi bi-image"></i>
+                </span>
+              ) : null}
+              <img
+                ref={imgRef}
+                key={files[idx]}
+                src={photoSrc(files[idx])}
+                alt=""
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                style={{ objectPosition: focus, opacity: loaded ? 1 : 0 }}
+                onLoad={(event) => { setLoaded(true); placePhoto(event.currentTarget); }}
+                onError={handleError}
+              />
+            </>
           )}
         </button>
         <button

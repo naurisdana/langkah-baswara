@@ -241,10 +241,12 @@ function toCard(row, t) {
 
 async function withDetails(cards) {
   return Promise.all(cards.map(async (card) => {
-    if (card.id == null || card.id === '') return card;
+    if (card.id == null || card.id === '') return { ...card, loading: false };
     const r = await detailJelajahi(card.id);
     const detail = r.ok ? (r.data?.data && !Array.isArray(r.data.data) ? r.data.data : r.data) : null;
-    if (!detail || typeof detail !== 'object' || detail.nama == null && detail.lokasi == null) return card;
+    if (!detail || typeof detail !== 'object' || detail.nama == null && detail.lokasi == null) {
+      return { ...card, loading: false };
+    }
     const remote = typeof detail.foto === 'string' ? detail.foto.trim() : '';
     const local = photoForPlace({ ...card, ...detail }) || [];
     const currentImg = Array.isArray(card.img) ? card.img : [];
@@ -254,6 +256,7 @@ async function withDetails(cards) {
     const rating = detail.rating == null || detail.rating === '' ? null : Number(detail.rating);
     return {
       ...card,
+      loading: false,
       title: detail.nama || card.title,
       kategori: detail.kategori || card.kategori,
       lokasi: lokasi || card.lokasi,
@@ -363,7 +366,7 @@ export default function Beranda({ user, saved, onToggleSaved, onNeedLogin, onExp
       setSearchError(r.message || t('search.fail'));
       return;
     }
-    const cards = ((r.data && r.data.data) || []).map((row) => toCard(row, t));
+    const cards = ((r.data && r.data.data) || []).map((row) => ({ ...toCard(row, t), loading: true }));
     setResults(cards);
     setResults(await withDetails(cards));
   };

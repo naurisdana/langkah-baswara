@@ -13,8 +13,9 @@ export default function DestPopup({ dest, onClose, onOpenMap }) {
     ? existingFiles
     : (dest?.foto ? [dest.foto, ...local] : local);
   const [idx, setIdx] = useState(0);
+  const [loaded, setLoaded] = useState(false);
 
-  useEffect(() => { setIdx(0); }, [dest]);
+  useEffect(() => { setIdx(0); setLoaded(false); }, [dest]);
 
   useEffect(() => {
     if (!dest) return undefined;
@@ -38,12 +39,27 @@ export default function DestPopup({ dest, onClose, onOpenMap }) {
       <button type="button" className="dest-pop-backdrop" aria-label={t('close')} onClick={onClose}></button>
       <article className="dest-pop-card">
         <div className="dest-pop-photo">
-          {failed ? (
+          {dest.loading || failed ? (
             <div className="ex-photo-ph" role="img" aria-label={t('card.photo', { name: title })}>
               <i className="bi bi-image"></i>
             </div>
           ) : (
-            <img src={photoSrc(files[idx])} alt={title} referrerPolicy="no-referrer" onError={() => setIdx((i) => i + 1)} />
+            <>
+              {!loaded ? (
+                <div className="ex-photo-ph" style={{ position: 'absolute', inset: 0 }} aria-hidden="true">
+                  <i className="bi bi-image"></i>
+                </div>
+              ) : null}
+              <img
+                key={files[idx]}
+                src={photoSrc(files[idx])}
+                alt={title}
+                referrerPolicy="no-referrer"
+                style={{ opacity: loaded ? 1 : 0 }}
+                onLoad={() => setLoaded(true)}
+                onError={() => { setLoaded(false); setIdx((i) => i + 1); }}
+              />
+            </>
           )}
           <span className="ex-rating"><i className="bi bi-star-fill"></i> {dest.rating}</span>
         </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { apiForm, photoSrc } from '../lib/api.js';
+import { apiForm, apiRequest, photoSrc } from '../lib/api.js';
 import { useI18n } from '../lib/i18n.jsx';
 import { sentenceCase } from '../lib/text.js';
 
@@ -132,6 +132,17 @@ export default function Profil({ user, saved, onToggleSaved, onLogout, onUpdateU
     }
   };
 
+  const sendReset = async () => {
+    if (!user.email || busy) return;
+    setBusy(true);
+    setNote(null);
+    const result = await apiRequest('/api/auth/forgot-password', { method: 'POST', body: { email: user.email } });
+    setBusy(false);
+    setNote(result.ok
+      ? { type: 'ok', text: t('pf.resetSent', { email: user.email }) }
+      : { type: 'error', text: result.message || t('pf.passFail') });
+  };
+
   const save = async (event) => {
     event.preventDefault();
     const nextName = name.trim();
@@ -217,6 +228,9 @@ export default function Profil({ user, saved, onToggleSaved, onLogout, onUpdateU
             <div className="pf-field">
               <label htmlFor="pfPassOld">{t('pf.passwordOld')}</label>
               <input id="pfPassOld" className="pf-pass" type={showPass ? 'text' : 'password'} autoComplete="current-password" value={oldPassword} onChange={(event) => setOldPassword(event.target.value)} />
+              {user.email ? (
+                <button type="button" className="pf-link pf-forgot-link" disabled={busy} onClick={sendReset}>{t('pf.forgot')}</button>
+              ) : null}
             </div>
             <div className="pf-field">
               <label htmlFor="pfPass">{t('pf.password')}</label>
